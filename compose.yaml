@@ -1,0 +1,36 @@
+# Local demo only: the password is not a secret and the ports bind to localhost.
+x-app: &app
+  build: .
+  image: jobq
+  environment:
+    DATABASE_URL: postgres://jobq:jobq@db:5432/jobq
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: jobq
+      POSTGRES_PASSWORD: jobq
+      POSTGRES_DB: jobq
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "jobq", "-h", "127.0.0.1"]
+      interval: 2s
+      retries: 20
+  migrate:
+    <<: *app
+    command: ["migrate"]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *app
+    command: ["serve", "-addr", "0.0.0.0:8090"]
+    ports: ["127.0.0.1:8090:8090"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  worker:
+    <<: *app
+    command: ["work", "-concurrency", "8"]
+    deploy:
+      replicas: 3
+    depends_on:
+      migrate: {condition: service_completed_successfully}
