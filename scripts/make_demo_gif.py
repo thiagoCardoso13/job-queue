@@ -31,7 +31,7 @@ def frame(n, done=False):
         d.line(xy, fill=BLUE, width=3, joint="curve")
     if done:
         d.text((30, 410), f"0 jobs lost, 0 duplicated effects in the completion transaction: {run['verdict']}", font=FONT, fill=OK)
-        d.text((30, 440), f"{run['naive_jobs_duplicated']} jobs with effects outside it ran them twice (at least once)", font=FONT, fill=DIM)
+        d.text((30, 440), f"{run['naive_jobs_duplicated']} jobs with effects outside it repeated them (at least once)", font=FONT, fill=DIM)
     else:
         d.text((30, 410), "replay of the recorded final run", font=FONT, fill=DIM)
     return img
