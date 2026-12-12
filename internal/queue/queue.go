@@ -310,3 +310,15 @@ func (q *Queue) Stats(ctx context.Context) ([]Stat, error) {
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[Stat])
 }
+
+// CompleteTx completes the job and runs fn in one transaction, so the database
+// writes made by fn happen exactly once. The job is completed first: that
+// verifies the lease and locks the row before fn does anything.
+func (q *Queue) CompleteTx(ctx context.Context, j Job, fn func(pgx.Tx) error) error {
+	return pgx.BeginFunc(ctx, q.Pool, func(tx pgx.Tx) error {
+		if err := q.Complete(ctx, tx, j); err != nil {
+			return err
+		}
+		return fn(tx)
+	})
+}
