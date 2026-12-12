@@ -78,7 +78,7 @@ final run, and the run happened once. Verdict: <strong>{run["verdict"]}</strong>
 <h2>What had to hold</h2>{table(["Violation", "Found"], checks)}
 <h2>What was done to it</h2>{table(["Fault or effect", "Count"], faults)}
 <h2>Unfinished jobs while draining</h2>
-<figure>{"".join(svg)}<figcaption>From the end of enqueueing to the last job. Hover a point for the counts.</figcaption></figure>
+<figure>{"".join(svg)}<figcaption>From the end of enqueueing to the last reading before the queue emptied. Hover a point for the counts.</figcaption></figure>
 <details><summary>Data as a table</summary>{table(["Seconds", "Unfinished", "Kills", "Freezes", "Database kills"], points)}</details>
 <h2>What is not exactly once</h2>
 <p><strong>{run["naive_jobs_duplicated"]}</strong> jobs that wrote their effect outside the completion transaction did it
